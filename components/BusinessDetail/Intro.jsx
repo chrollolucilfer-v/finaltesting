@@ -12,47 +12,56 @@ export default function Intro({ business }) {
     const { user } = useUser();
 
     const OnDelete = () => {
-        Alert.alert('Do you want to Delete?', 'Are you sure you want to Delete this Business?', [
-            {
-                text: 'Cancel',
-                style: 'cancel'
-            },
-            {
-                text: 'Delete',
-                style: 'destructive',
-                onPress: () => deleteBusiness()
-            }
-        ])
-    }
+        Alert.alert(
+            'Delete Business',
+            'Are you sure you want to delete this business?',
+            [
+                { text: 'Cancel', style: 'cancel' },
+                {
+                    text: 'Delete',
+                    style: 'destructive',
+                    onPress: deleteBusiness
+                }
+            ]
+        );
+    };
 
     const showSuccessMessageIOS = () => {
         Alert.alert(
-            'Business Deleted!',
+            'Success',
             'Business Deleted Successfully!',
-            [
-                { text: 'OK', onPress: () => console.log('OK Pressed') },
-            ],
+            [{ text: 'OK' }],
             { cancelable: true }
         );
     };
 
     const deleteBusiness = async () => {
-        console.log("Delete Business");
-        await deleteDoc(doc(db, 'BusinessList', business?.id))
-        router.back();
-        if (Platform.OS === 'android') {
-            ToastAndroid.show('Business Deleted!', ToastAndroid.LONG)
-        } else {
-            showSuccessMessageIOS();
+        try {
+            if (!business?.id) return;
+
+            await deleteDoc(doc(db, 'BusinessList', business.id));
+
+            if (Platform.OS === 'android') {
+                ToastAndroid.show('Business Deleted!', ToastAndroid.LONG);
+            } else {
+                showSuccessMessageIOS();
+            }
+
+            router.back();
+
+        } catch (error) {
+            console.log("Delete error:", error);
+            Alert.alert("Error", "Failed to delete business");
         }
-    }
+    };
 
     return (
         <View>
+
+            {/* Top Buttons */}
             <View style={{
                 position: 'absolute',
                 zIndex: 10,
-                display: 'flex',
                 flexDirection: 'row',
                 justifyContent: 'space-between',
                 width: '100%',
@@ -62,17 +71,25 @@ export default function Intro({ business }) {
                 <TouchableOpacity onPress={() => router.back()}>
                     <Ionicons name="arrow-back-circle" size={40} color="white" />
                 </TouchableOpacity>
+
                 <Ionicons name="heart-outline" size={40} color="white" />
             </View>
-            <Image source={{ uri: business?.imageUrl }}
+
+            {/* Business Image */}
+            <Image
+                source={
+                    business?.imageUrl
+                        ? { uri: business.imageUrl }
+                        : require('./../../assets/images/placeholder.png') // fallback
+                }
                 style={{
                     width: '100%',
                     height: 340,
                 }}
             />
 
+            {/* Business Info */}
             <View style={{
-                display: 'flex',
                 flexDirection: 'row',
                 justifyContent: 'space-between',
                 padding: 20,
@@ -81,26 +98,30 @@ export default function Intro({ business }) {
                 borderTopLeftRadius: 25,
                 borderTopRightRadius: 25,
             }}>
-                <View style={{
-                    padding: 20,
-                    marginTop: -20,
-                    backgroundColor: '#fff',
-                    borderTopLeftRadius: 25,
-                    borderTopRightRadius: 25
-                }}>
+
+                <View style={{ flex: 1 }}>
                     <Text style={{
                         fontSize: 26,
                         fontFamily: 'outfit-bold'
-                    }}>{business?.name}
+                    }}>
+                        {business?.name || "Business"}
                     </Text>
+
                     <Text style={{
                         fontFamily: 'outfit',
                         fontSize: 18
-                    }}>{business?.address}</Text>
+                    }}>
+                        {business?.address || "No address available"}
+                    </Text>
                 </View>
-                {user?.primaryEmailAddress?.emailAddress == business?.userEmail && <TouchableOpacity onPress={() => OnDelete()}>
-                    <Ionicons name='trash' size={24} color="red" />
-                </TouchableOpacity>}
+
+                {/* Delete Button (only for owner) */}
+                {user?.primaryEmailAddress?.emailAddress === business?.userEmail && (
+                    <TouchableOpacity onPress={OnDelete}>
+                        <Ionicons name='trash' size={24} color="red" />
+                    </TouchableOpacity>
+                )}
+
             </View>
         </View>
     )

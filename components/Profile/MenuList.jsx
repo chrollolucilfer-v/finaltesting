@@ -1,4 +1,4 @@
-import { View, Text, FlatList, Image, Linking, TouchableOpacity, Share } from 'react-native'
+import { View, Text, FlatList, Image, TouchableOpacity, Share } from 'react-native'
 import React from 'react'
 import { Colors } from './../../constants/Colors'
 import { useRouter } from 'expo-router'
@@ -7,6 +7,7 @@ import { useAuth } from '@clerk/clerk-expo'
 export default function MenuList() {
 
     const { signOut } = useAuth();
+    const router = useRouter();
 
     const menuList = [
         {
@@ -35,34 +36,36 @@ export default function MenuList() {
         }
     ]
 
-    const router = useRouter();
+    const onMenuClick = async (item) => {
+        if (item.path === 'logout') {
+            await signOut();
+            return;
+        }
 
-    const onMenuClick = (item) => {
-        if (item.path == 'logout') {
-            signOut();
+        if (item.path === 'share') {
+            try {
+                await Share.share({
+                    message: "Check out this app by Bhaskar Gupta!"
+                });
+            } catch (error) {
+                console.log("Share error:", error);
+            }
             return;
         }
-        if (item.path == 'share') {
-            Share.share({
-                message: "By Bhaskar Gupta"
-            })
-            return;
-        }
-        router.push(item.path)
+
+        router.push(item.path);
     }
 
     return (
-        <View style={{
-            marginTop: 50
-        }}>
+        <View style={{ marginTop: 50 }}>
             <FlatList
                 data={menuList}
                 numColumns={2}
-                renderItem={({ item, index }) => (
+                keyExtractor={(item) => item.id.toString()} // ✅ FIXED
+                renderItem={({ item }) => (
                     <TouchableOpacity
                         onPress={() => onMenuClick(item)}
                         style={{
-                            display: 'flex',
                             flexDirection: 'row',
                             alignItems: 'center',
                             gap: 10,
@@ -74,24 +77,27 @@ export default function MenuList() {
                             backgroundColor: '#fff',
                             borderColor: Colors.PRIMARY
                         }}>
-                        <Image source={item.icon} style={{
-                            width: 50,
-                            height: 50
-                        }} />
+                        <Image source={item.icon} style={{ width: 50, height: 50 }} />
                         <Text style={{
                             fontFamily: 'outfit-medium',
                             fontSize: 16,
                             flex: 1
-                        }}>{item.name}</Text>
+                        }}>
+                            {item.name}
+                        </Text>
                     </TouchableOpacity>
                 )}
             />
+
             <Text style={{
                 fontFamily: 'outfit',
                 textAlign: 'center',
                 marginTop: 50,
                 color: Colors.GRAY
-            }}>Made with ❤️ in India</Text>
+            }}>
+                Major Project
+            </Text>
+
             <Text style={{
                 fontFamily: 'outfit',
                 textAlign: 'center',
@@ -99,10 +105,7 @@ export default function MenuList() {
                 marginTop: 3
             }}>
                 Developed by{' '}
-                <Text
-                    style={{ textDecorationLine: 'underline' }}
-                    
-                >
+                <Text style={{ textDecorationLine: 'underline' }}>
                     Bhaskar Gupta
                 </Text>{' '}
                 @ 2026

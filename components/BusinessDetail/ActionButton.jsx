@@ -8,39 +8,59 @@ export default function ActionButton({ business }) {
             id: 1,
             name: 'Call',
             icon: require('./../../assets/images/call.png'),
-            url: 'tel:' + business?.contact
+            url: business?.contact ? 'tel:' + business.contact : null
         },
         {
             id: 2,
             name: 'Location',
             icon: require('./../../assets/images/pin.png'),
-            url: 'https://www.google.com/maps/search/?api=1&query=' + business?.address
+            url: business?.address
+                ? 'https://www.google.com/maps/search/?api=1&query=' + business.address
+                : null
         },
         {
             id: 3,
             name: 'Web',
             icon: require('./../../assets/images/web.png'),
-            url: business?.website
+            url: business?.website || null
         },
         {
             id: 4,
             name: 'Share',
             icon: require('./../../assets/images/share.png'),
-            url: business?.website
+            url: null
         },
-    ]
+    ];
 
-    const OnPressHandle = (item) => {
+    const OnPressHandle = async (item) => {
 
-        if (item.name == 'Share') {
-            Share.share({
-                message: business?.name + "\nAddress: " + business.address + "\nFind more details on Business Directory App By Pranav Arya (https://pranavarya.in)"
-            })
+        if (item.name === 'Share') {
+            try {
+                await Share.share({
+                    message:
+                        (business?.name || "Business") +
+                        "\nAddress: " + (business?.address || "N/A") +
+                        "\nFind more details on Business Directory App By Bhaskar Gupta"
+                });
+            } catch (error) {
+                console.log("Share error:", error);
+            }
             return;
         }
 
-        Linking.openURL(item.url)
-    }
+        if (!item.url) return;
+
+        try {
+            const supported = await Linking.canOpenURL(item.url);
+            if (supported) {
+                await Linking.openURL(item.url);
+            } else {
+                console.log("Cannot open URL:", item.url);
+            }
+        } catch (error) {
+            console.log("Linking error:", error);
+        }
+    };
 
     return (
         <View style={{
@@ -50,22 +70,22 @@ export default function ActionButton({ business }) {
         }}>
             <FlatList
                 data={actionButtonMenu}
-                // numColumns={4}
-                horizontal={true}
-                // columnWrapperStyle={{ justifyContent: 'space-between' }}
+                horizontal
+                keyExtractor={(item) => item.id.toString()}
                 contentContainerStyle={{ width: '100%', justifyContent: 'space-between' }}
-                renderItem={({ item, index }) => (
-                    <TouchableOpacity key={index} onPress={() => OnPressHandle(item)}>
-                        <Image source={item?.icon}
-                            style={{
-                                width: 50,
-                                height: 50
-                            }} />
+                renderItem={({ item }) => (
+                    <TouchableOpacity onPress={() => OnPressHandle(item)}>
+                        <Image
+                            source={item.icon}
+                            style={{ width: 50, height: 50 }}
+                        />
                         <Text style={{
                             fontFamily: 'outfit-medium',
                             textAlign: 'center',
                             marginTop: 3
-                        }}>{item?.name}</Text>
+                        }}>
+                            {item.name}
+                        </Text>
                     </TouchableOpacity>
                 )}
             />

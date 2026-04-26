@@ -1,9 +1,9 @@
 {
   "expo": {
-    "name": "Business Directory",
+    "name": "Service Provider",
     "slug": "business-directory",
     "privacy": "public",
-    "description": "Find your favourite business near your and post your own business to your community",
+    "description": "Find your favourite business near you and post your own business to your community",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
@@ -23,9 +23,11 @@
         "backgroundColor": "#ffffff"
       },
       "permissions": [
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.ACCESS_COARSE_LOCATION",
         "android.permission.RECORD_AUDIO"
       ],
-      "package": "com.pranavarya.businessdirectory"
+      "package": "com.bhaskargupta.businessdirectory"
     },
     "web": {
       "bundler": "metro",
@@ -37,26 +39,27 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "The app accesses your photos to let you share them with your friends."
+          "photosPermission": "The app accesses your photos to let you upload business images."
         }
       ]
     ],
     "experiments": {
       "typedRoutes": true
     },
-    "extra": {
-      "router": {
-        "origin": false
-      },
-      "eas": {
-        "projectId": "8bf58931-6a6c-45b2-84f4-0cca9a76973d"
-      }
-    },
     "runtimeVersion": {
       "policy": "appVersion"
     },
     "updates": {
       "url": "https://u.expo.dev/8bf58931-6a6c-45b2-84f4-0cca9a76973d"
-    }
+    },
+    "extra": {
+      "router": {
+        "origin": false
+      },
+      "eas": {
+        "projectId": "d07e5f4b-542b-45e6-b239-56b381115008"
+      }
+    },
+    "owner": "bhaskarherenew"
   }
 }

@@ -8,14 +8,14 @@ import * as SecureStore from 'expo-secure-store';
 const tokenCache = {
   async getToken(key) {
     try {
-      return SecureStore.getItemAsync(key);
+      return await SecureStore.getItemAsync(key);
     } catch (err) {
       return null;
     }
   },
   async saveToken(key, value) {
     try {
-      return SecureStore.setItemAsync(key, value);
+      return await SecureStore.setItemAsync(key, value);
     } catch (err) {
       return;
     }
@@ -23,21 +23,28 @@ const tokenCache = {
 };
 
 export default function RootLayout() {
-  useFonts({
+
+  const [fontsLoaded] = useFonts({
     'outfit': require('./../assets/fonts/Outfit-Regular.ttf'),
     'outfit-medium': require('./../assets/fonts/Outfit-Medium.ttf'),
     'outfit-bold': require('./../assets/fonts/Outfit-Bold.ttf'),
-  })
+  });
+
+  if (!fontsLoaded) {
+    return <Text>Loading...</Text>;
+  }
 
   return (
-    <ClerkProvider publishableKey={process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY} tokenCache={tokenCache}>
+    <ClerkProvider
+      publishableKey={process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY}
+      tokenCache={tokenCache}
+    >
       <SignedIn>
-        <Stack screenOptions={{
-          headerShown: false
-        }}>
+        <Stack screenOptions={{ headerShown: false }}>
           <Stack.Screen name="(tabs)" />
         </Stack>
       </SignedIn>
+
       <SignedOut>
         <LoginScreen />
       </SignedOut>

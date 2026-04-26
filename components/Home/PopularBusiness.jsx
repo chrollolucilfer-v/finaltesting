@@ -11,18 +11,25 @@ export default function PopularBusiness() {
 
     useEffect(() => {
         GetBusinessList();
-    }, [])
+    }, []);
 
     const GetBusinessList = async () => {
-        setBusinessList([]);
-        const q = query(collection(db, 'BusinessList'), limit(10));
-        const querySnapshot = await getDocs(q);
+        try {
+            const q = query(collection(db, 'BusinessList'), limit(10));
+            const querySnapshot = await getDocs(q);
 
-        querySnapshot.forEach((doc) => {
-            console.log(doc.data());
-            setBusinessList(prev => [...prev, { id: doc.id, ...doc.data() }]);
-        })
-    }
+            let tempList = [];
+
+            querySnapshot.forEach((doc) => {
+                tempList.push({ id: doc.id, ...doc.data() });
+            });
+
+            setBusinessList(tempList);
+
+        } catch (error) {
+            console.log("Error fetching businesses:", error);
+        }
+    };
 
     return (
         <View>
@@ -30,7 +37,6 @@ export default function PopularBusiness() {
                 paddingLeft: 20,
                 paddingRight: 20,
                 marginBottom: 10,
-                display: 'flex',
                 flexDirection: 'row',
                 justifyContent: 'space-between',
                 marginTop: 20,
@@ -41,19 +47,22 @@ export default function PopularBusiness() {
                 }}>
                     Popular Business
                 </Text>
-                <Text style={{ color: Colors.PRIMARY, fontFamily: 'outfit-medium' }}>View All</Text>
-                {/* <Text style={{ color: Colors.PRIMARY, fontFamily: 'outfit-medium', marginRight: 20 }}>View All</Text> */}
+
+                <Text style={{
+                    color: Colors.PRIMARY,
+                    fontFamily: 'outfit-medium'
+                }}>
+                    View All
+                </Text>
             </View>
 
             <FlatList
                 data={businessList}
-                horizontal={true}
+                horizontal
                 showsHorizontalScrollIndicator={false}
-                renderItem={({ item, index }) => (
-                    <PopularBusinessCard
-                        key={index}
-                        business={item}
-                    />
+                keyExtractor={(item) => item.id} // ✅ FIXED
+                renderItem={({ item }) => (
+                    <PopularBusinessCard business={item} />
                 )}
             />
         </View>

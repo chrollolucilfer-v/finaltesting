@@ -1,4 +1,4 @@
-import { View, Text, ActivityIndicator, ScrollView } from 'react-native'
+import { View, ActivityIndicator, ScrollView } from 'react-native'
 import React, { useEffect, useState } from 'react'
 import { useLocalSearchParams } from 'expo-router'
 import { doc, getDoc } from 'firebase/firestore';
@@ -12,53 +12,53 @@ import Reviews from '../../components/BusinessDetail/Reviews';
 export default function BusinessDetail() {
 
     const { businessid } = useLocalSearchParams();
-    const [business, setBusiness] = useState();
+    const [business, setBusiness] = useState(null);
     const [loading, setLoading] = useState(false);
 
     useEffect(() => {
-        GetBusinessDetailsById();
-    }, [])
+        if (businessid) {
+            GetBusinessDetailsById();
+        }
+    }, [businessid]);
 
-    // Used to get BusinessDetails by Id
     const GetBusinessDetailsById = async () => {
-        setLoading(true);
-        const docRef = doc(db, 'BusinessList', businessid);
-        const docSnap = await getDoc(docRef);
-        if (docSnap.exists()) {
-            // console.log("Document data:", docSnap.data());
-            setBusiness({ id: docSnap.id, ...docSnap.data() });
+        try {
+            setLoading(true);
+
+            const docRef = doc(db, 'BusinessList', businessid);
+            const docSnap = await getDoc(docRef);
+
+            if (docSnap.exists()) {
+                setBusiness({ id: docSnap.id, ...docSnap.data() });
+            } else {
+                console.log("No such document!");
+            }
+
+        } catch (error) {
+            console.log("Error fetching business:", error);
+        } finally {
             setLoading(false);
         }
-        else {
-            console.log("No such document!");
-            setLoading(false);
-        }
-    }
+    };
+
     return (
         <ScrollView>
-            {loading ?
+            {loading ? (
                 <ActivityIndicator
-                    style={{
-                        marginTop: '70%'
-                    }}
-                    size={'large'}
+                    style={{ marginTop: '70%' }}
+                    size="large"
                     color={Colors.PRIMARY}
-                /> :
-
-                <View>
-                    {/* Intro */}
-                    <Intro business={business} />
-
-                    {/* Action Buttons */}
-                    <ActionButton business={business} />
-
-                    {/* About Section */}
-                    <About business={business} />
-
-                    {/* Reviews Section */}
-                    <Reviews business={business} />
-                </View>
-            }
+                />
+            ) : (
+                business && (
+                    <View>
+                        <Intro business={business} />
+                        <ActionButton business={business} />
+                        <About business={business} />
+                        <Reviews business={business} />
+                    </View>
+                )
+            )}
         </ScrollView>
     )
 }

@@ -15,57 +15,71 @@ export default function BusinessListByCategory() {
     const [loading, setLoading] = useState(false);
 
     useEffect(() => {
-        navigation.setOptions({
-            headerShown: true,
-            headerTitle: category,
-            headerBackTitle: 'Back'
-        });
-        getBusinessList()
-    }, [])
+        if (category) {
+            navigation.setOptions({
+                headerShown: true,
+                headerTitle: category,
+                headerBackTitle: 'Back'
+            });
+            getBusinessList();
+        }
+    }, [category]);
 
-    // Used to get business list by category
     const getBusinessList = async () => {
         setLoading(true);
-        const q = query(collection(db, 'BusinessList'), where("category", '==', category))
-        const querySnapshot = await getDocs(q);
 
-        querySnapshot.forEach((doc) => {
-            console.log(doc.data())
-            setBusinessList(prev => [...prev, { id: doc?.id, ...doc.data() }])
-        })
-        setLoading(false);
-    }
+        try {
+            const q = query(
+                collection(db, 'BusinessList'),
+                where("category", '==', category)
+            );
+
+            const querySnapshot = await getDocs(q);
+
+            let tempList = [];
+
+            querySnapshot.forEach((doc) => {
+                tempList.push({ id: doc.id, ...doc.data() });
+            });
+
+            setBusinessList(tempList);
+
+        } catch (error) {
+            console.log("Error fetching businesses:", error);
+        } finally {
+            setLoading(false);
+        }
+    };
 
     return (
         <View>
-            {businessList?.length > 0 && loading == false ?
+            {businessList.length > 0 && !loading ? (
                 <FlatList
                     data={businessList}
+                    keyExtractor={(item) => item.id}
                     onRefresh={getBusinessList}
-                    // keyExtractor={(item) => item.id.toString()}
-                    keyExtractor={(item, index) => item.id.toString() + index.toString()}
                     refreshing={loading}
-                    renderItem={({ item, index }) => (
-                        <BusinessListCard
-                            business={item}
-                            key={index}
-                        />
+                    renderItem={({ item }) => (
+                        <BusinessListCard business={item} />
                     )}
-                /> :
-                loading ? <ActivityIndicator
-                    style={{
-                        marginTop: '60%'
-                    }}
-                    size={'large'}
+                />
+            ) : loading ? (
+                <ActivityIndicator
+                    style={{ marginTop: '60%' }}
+                    size="large"
                     color={Colors.PRIMARY}
-                /> :
-                    <Text style={{
-                        fontSize: 20,
-                        fontFamily: 'outfit-bold',
-                        color: Colors.GRAY,
-                        textAlign: 'center',
-                        marginTop: '50%'
-                    }}>No Business Found</Text>}
+                />
+            ) : (
+                <Text style={{
+                    fontSize: 20,
+                    fontFamily: 'outfit-bold',
+                    color: Colors.GRAY,
+                    textAlign: 'center',
+                    marginTop: '50%'
+                }}>
+                    No Business Found
+                </Text>
+            )}
         </View>
     )
 }

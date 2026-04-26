@@ -4,10 +4,7 @@ import { Colors } from '../../constants/Colors'
 import { collection, getDocs, query } from 'firebase/firestore'
 import CategoryItem from './CategoryItem'
 import { useRouter } from 'expo-router'
-import { getStorage } from "firebase/storage";
-import { db, app } from "../../configs/FirebaseConfig";
-
-
+import { db } from "../../configs/FirebaseConfig";
 
 export default function Category({ explore = false, onCategorySelect }) {
 
@@ -16,60 +13,73 @@ export default function Category({ explore = false, onCategorySelect }) {
 
     useEffect(() => {
         GetCategoryList();
-    }, [])
+    }, []);
 
     const GetCategoryList = async () => {
-        setCategoryList([]);
-        const q = query(collection(db, 'Category'));
-        const querySnapshot = await getDocs(q);
+        try {
+            const q = query(collection(db, 'Category'));
+            const querySnapshot = await getDocs(q);
 
-        querySnapshot.forEach((doc) => {
-            console.log(doc.data());
-            setCategoryList(prev => [...prev, doc.data()])
-        })
-    }
+            let tempList = [];
+
+            querySnapshot.forEach((doc) => {
+                tempList.push(doc.data());
+            });
+
+            setCategoryList(tempList);
+
+        } catch (error) {
+            console.log("Error fetching categories:", error);
+        }
+    };
 
     const onCategoryPressHandler = (item) => {
         if (!explore) {
-            router.push('/businesslist/' + item.name)
+            router.push('/businesslist/' + item.name);
+        } else {
+            onCategorySelect(item.name);
         }
-        else {
-            onCategorySelect(item.name)
-        }
-    }
+    };
 
     return (
         <View>
-            {!explore && <View style={{
-                padding: 20,
-                display: 'flex',
-                flexDirection: 'row',
-                justifyContent: 'space-between',
-                marginTop: 10,
-                // marginBottom: 0
-            }}>
-                <Text style={{
-                    fontSize: 20,
-                    fontFamily: 'outfit-bold',
-                }}>Category
-                </Text>
-                <Text style={{ color: Colors.PRIMARY, fontFamily: 'outfit-medium' }}>View All</Text>
-            </View>}
+            {!explore && (
+                <View style={{
+                    padding: 20,
+                    flexDirection: 'row',
+                    justifyContent: 'space-between',
+                    marginTop: 10,
+                }}>
+                    <Text style={{
+                        fontSize: 20,
+                        fontFamily: 'outfit-bold',
+                    }}>
+                        Category
+                    </Text>
+                    <Text style={{
+                        color: Colors.PRIMARY,
+                        fontFamily: 'outfit-medium'
+                    }}>
+                        View All
+                    </Text>
+                </View>
+            )}
 
             <FlatList
                 data={categoryList}
-                horizontal={true}
+                horizontal
                 showsHorizontalScrollIndicator={false}
+                keyExtractor={(item, index) => index.toString()} // ✅ FIXED
                 style={{
                     marginLeft: 20,
                     marginTop: -15
                 }}
-                renderItem={({ item, index }) => (
+                renderItem={({ item }) => (
                     <CategoryItem
                         category={item}
-                        key={index}
-                        onCategoryPress={(category) =>
-                            onCategoryPressHandler(item)}
+                        onCategoryPress={() =>
+                            onCategoryPressHandler(item)
+                        }
                     />
                 )}
             />

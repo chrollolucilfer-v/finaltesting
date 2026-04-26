@@ -9,17 +9,23 @@ export default function BusinessListCard({ business }) {
 
     return (
         <TouchableOpacity
-            onPress={() => router.push('/businessdetail/' + business?.id)
-            }
+            onPress={() => {
+                if (business?.id) {
+                    router.push('/businessdetail/' + business.id);
+                }
+            }}
             style={{
                 backgroundColor: '#fff',
-                borderBottomLeftRadius: 15,
-                borderBottomRightRadius: 15,
-                marginTop: 15,
-                borderTopLeftRadius: 15,
-                borderTopRightRadius: 15
-            }}>
-            <Image source={{ uri: business?.imageUrl }}
+                borderRadius: 15,
+                marginTop: 15
+            }}
+        >
+            <Image
+                source={
+                    business?.imageUrl
+                        ? { uri: business.imageUrl }
+                        : require('./../../assets/images/placeholder.png')
+                }
                 style={{
                     width: '100%',
                     height: 150,
@@ -27,17 +33,21 @@ export default function BusinessListCard({ business }) {
                     borderTopRightRadius: 15
                 }}
             />
-            <View style={{
-                padding: 10,
-            }}>
+
+            <View style={{ padding: 10 }}>
                 <Text style={{
                     fontFamily: 'outfit-bold',
                     fontSize: 20
-                }}>{business?.name}</Text>
+                }}>
+                    {business?.name || "Business"}
+                </Text>
+
                 <Text style={{
                     fontFamily: 'outfit',
                     color: Colors.GRAY
-                }}>{business?.address}</Text>
+                }}>
+                    {business?.address || "No address"}
+                </Text>
             </View>
         </TouchableOpacity>
     )

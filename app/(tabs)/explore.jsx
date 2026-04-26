@@ -7,19 +7,37 @@ import { collection, getDocs, query, where } from 'firebase/firestore';
 import { db } from '../../configs/FirebaseConfig';
 import ExploreBusinessList from '../../components/Explore/ExploreBusinessList';
 
-export default function explore() {
+export default function Explore() { // ✅ Capitalized (safe)
 
     const [businessList, setBusinessList] = useState([]);
 
     const GetBusinessByCategory = async (category) => {
         setBusinessList([]);
-        const q = query(collection(db, 'BusinessList'), where('category', '==', category))
-        const querySnapshot = await getDocs(q);
-        querySnapshot.forEach((doc) => {
-            console.log(doc.data())
-            setBusinessList(prev => [...prev, { id: doc.id, ...doc.data() }])
-        })
-    }
+
+        try { // ✅ Error handling added
+
+            const q = query(
+                collection(db, 'BusinessList'),
+                where('category', '==', category)
+            );
+
+            const querySnapshot = await getDocs(q);
+
+            let tempList = []; // ✅ FIX: use temp array
+
+            querySnapshot.forEach((doc) => {
+                tempList.push({
+                    id: doc.id,
+                    ...doc.data()
+                });
+            });
+
+            setBusinessList(tempList); // ✅ single state update
+
+        } catch (error) {
+            console.log("Error fetching businesses:", error);
+        }
+    };
 
     return (
         <View style={{
@@ -29,7 +47,10 @@ export default function explore() {
             <Text style={{
                 fontFamily: 'outfit-bold',
                 fontSize: 30
-            }}>explore more</Text>
+            }}>
+                Explore More
+            </Text>
+
             {/* Search Bar */}
             <View style={{
                 display: 'flex',
@@ -45,22 +66,27 @@ export default function explore() {
                 borderColor: Colors.PRIMARY
             }}>
                 <Ionicons name="search" size={24} color={Colors.PRIMARY} />
-                <TextInput placeholder='Search...' placeholderTextColor={Colors.GRAY}
+                <TextInput
+                    placeholder='Search...'
+                    placeholderTextColor={Colors.GRAY}
                     style={{
                         fontFamily: 'outfit',
                         fontSize: 16,
+                        flex: 1
                     }}
                 />
             </View>
 
-            {/* Category  */}
+            {/* Category */}
             <View style={{
                 marginTop: 15,
                 marginLeft: -20
             }}>
                 <Category
                     explore={true}
-                    onCategorySelect={(category) => GetBusinessByCategory(category)}
+                    onCategorySelect={(category) =>
+                        GetBusinessByCategory(category)
+                    }
                 />
             </View>
 

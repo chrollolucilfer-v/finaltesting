@@ -5,19 +5,17 @@ import Slider from '../../components/Home/Slider'
 import Category from '../../components/Home/Category'
 import PopularBusiness from '../../components/Home/PopularBusiness'
 
-export default function home() {
-    return (
-        <ScrollView>
-            {/* Header */}
-            <Header />
-            {/* Slider */}
-            <Slider />
-            {/* Category */}
-            <Category />
-            {/* Popular Business List */}
-            <PopularBusiness />
+export default function Home() {
+  return (
+    <ScrollView>
+      <Header />
+      <Slider />
+      <Category />
+      <PopularBusiness />
 
-            <View style={{ height: 50 }}></View>
-        </ScrollView>
-    )
-}
+  
+
+      <View style={{ height: 50 }}></View>
+    </ScrollView>
+  )
+} 

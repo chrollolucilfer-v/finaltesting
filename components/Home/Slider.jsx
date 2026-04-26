@@ -9,19 +9,25 @@ export default function Slider() {
 
     useEffect(() => {
         GetSliderList();
-    }, [])
-
+    }, []);
 
     const GetSliderList = async () => {
-        setSliderList([]);
-        const q = query(collection(db, 'Slider'));
-        const querySnapshot = await getDocs(q);
+        try {
+            const q = query(collection(db, 'Slider'));
+            const querySnapshot = await getDocs(q);
 
-        querySnapshot.forEach((doc) => {
-            console.log(doc.data());
-            setSliderList(prev => [...prev, doc.data()]);
-        })
-    }
+            let tempList = [];
+
+            querySnapshot.forEach((doc) => {
+                tempList.push(doc.data());
+            });
+
+            setSliderList(tempList);
+
+        } catch (error) {
+            console.log("Error fetching slider:", error);
+        }
+    };
 
     return (
         <View>
@@ -34,13 +40,20 @@ export default function Slider() {
             }}>
                 #Special for you
             </Text>
+
             <FlatList
                 data={sliderList}
-                horizontal={true}
+                horizontal
                 showsHorizontalScrollIndicator={false}
+                keyExtractor={(item, index) => index.toString()} // ✅ FIXED
                 style={{ paddingLeft: 20 }}
-                renderItem={({ item, index }) => (
-                    <Image source={{ uri: item.imageUrl }}
+                renderItem={({ item }) => (
+                    <Image
+                        source={
+                            item?.imageUrl
+                                ? { uri: item.imageUrl }
+                                : require('./../../assets/images/placeholder.png')
+                        }
                         style={{
                             width: 300,
                             height: 150,

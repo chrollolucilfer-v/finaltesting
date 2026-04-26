@@ -3,7 +3,7 @@ import React from 'react'
 import UserIntro from '../../components/Profile/UserIntro'
 import MenuList from '../../components/Profile/MenuList'
 
-export default function profile() {
+export default function Profile() { // ✅ FIXED
     return (
         <View style={{
             padding: 20,
@@ -12,7 +12,9 @@ export default function profile() {
             <Text style={{
                 fontFamily: 'outfit-bold',
                 fontSize: 35
-            }}>profile</Text>
+            }}>
+                Profile
+            </Text>
 
             {/* User Info */}
             <UserIntro />

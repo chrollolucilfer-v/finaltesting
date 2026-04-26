@@ -1,12 +1,10 @@
 import { View, Text, FlatList } from 'react-native'
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { useUser } from '@clerk/clerk-expo'
 import { collection, getDocs, query, where } from 'firebase/firestore';
 import { db } from '../../configs/FirebaseConfig';
-import { useEffect } from 'react';
 import BusinessListCard from '../../components/Explore/BusinessListCard'
 import { useNavigation } from 'expo-router';
-import { Colors } from '../../constants/Colors';
 
 export default function MyBusiness() {
 
@@ -20,44 +18,55 @@ export default function MyBusiness() {
             headerShown: true,
             headerTitle: 'My Business',
             headerBackTitle: 'Profile',
-            // headerStyle: {
-            //     backgroundColor: Colors.PRIMARY,
-            // },
-        })
-        user && GetUserBusiness();
-    }, [user])
+        });
 
+        if (user) {
+            GetUserBusiness();
+        }
+    }, [user]);
 
-    // Used to get business list by user email
     const GetUserBusiness = async () => {
         setLoading(true);
-        setBusinessList([]);
-        const q = query(collection(db, 'BusinessList'),
-            where('userEmail', '==', user?.primaryEmailAddress?.emailAddress));
 
-        const querySnapshot = await getDocs(q);
-        querySnapshot.forEach((doc) => {
-            console.log(doc.data());
-            setBusinessList(prev => [...prev, { id: doc.id, ...doc.data() }])
-        })
-        setLoading(false);
-    }
+        try {
+            const q = query(
+                collection(db, 'BusinessList'),
+                where('userEmail', '==', user?.primaryEmailAddress?.emailAddress)
+            );
+
+            const querySnapshot = await getDocs(q);
+
+            let tempList = [];
+
+            querySnapshot.forEach((doc) => {
+                tempList.push({ id: doc.id, ...doc.data() });
+            });
+
+            setBusinessList(tempList);
+
+        } catch (error) {
+            console.log("Error fetching businesses:", error);
+        } finally {
+            setLoading(false);
+        }
+    };
+
     return (
-        <View style={{
-            padding: 20,
-            // marginTop: 26
-        }}>
+        <View style={{ padding: 20 }}>
             <Text style={{
                 fontFamily: 'outfit-bold',
                 fontSize: 30
-            }}>My Business</Text>
+            }}>
+                My Business
+            </Text>
 
             <FlatList
                 data={businessList}
+                keyExtractor={(item) => item.id}
                 onRefresh={GetUserBusiness}
                 refreshing={loading}
-                renderItem={({ item, index }) => (
-                    <BusinessListCard business={item} key={index} />
+                renderItem={({ item }) => (
+                    <BusinessListCard business={item} />
                 )}
             />
         </View>
